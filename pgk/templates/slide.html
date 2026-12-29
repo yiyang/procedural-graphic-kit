@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>PGK · slide</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #000; overflow: hidden; }
+  #stage { display: block; width: __W__px; height: __H__px; }
+</style>
+</head>
+<body>
+<canvas id="stage"></canvas>
+<script src="runtime/pgk.js"></script>
+<script>
+  PGK.init({ width: __W__, height: __H__, bg: __BG__ });
+</script>
+<script src="scene.js"></script>
+<script>
+  window.renderFrame = function (t) { return PGK.frame(t); };
+  window.captureFrame = function (q) { return PGK.state.canvas.toDataURL("image/jpeg", q || 0.92); };
+  window.__pgkPageCount = function () { return PGK.pageCount(); };
+</script>
+</body>
+</html>

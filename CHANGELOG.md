@@ -1,0 +1,13 @@
+# Changelog
+
+## 0.1.0 — 2026-12-30
+
+首个公开版本。
+
+- `pgk build`：Markdown 稿子（`---` 分页）自动排版为 1080×1440 JPEG，并生成 `caption.txt`。
+- 内置两套主题：`paper`（纸面编辑风）与 `tech`（深色科技风）。
+- 支持标题、小标、要点、引语、大数字、代码块六类内容块，自动缩排与溢出页码报告。
+- `pgk render`：渲染自定义 `scene.js`，支持页数、尺寸、底色、JPEG 质量与可选 LOGO。
+- `pgk doctor`：检查 Playwright、Chromium 与中文字体。
+- 示例：`paper-demo`、`tech-demo`、`365-bytes`（十页自定义场景与两版正文）。
+- 单元测试：解析、排版、溢出检测、主题切换。

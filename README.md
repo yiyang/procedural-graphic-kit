@@ -1,0 +1,178 @@
+# Procedural Graphic Kit（PGK）
+
+把一份千字以内的稿子，排成几张 3:4 的图，再加一段正文，就是一条公众号图文。
+
+PGK 把这件事做成命令：**Markdown 稿子进，`01.jpg`… 和 `caption.txt` 出**。画布固定 1080×1440，所有版式由 Canvas 2D 代码绘制，不调用图像生成模型。它是 [procedural-video-kit](https://github.com/yiyang/procedural-video-kit)（pvk）的图文兄弟项目，但独立安装、独立使用，不依赖 pvk。
+
+| paper 主题 | tech 主题 | 自定义 scene |
+| --- | --- | --- |
+| ![paper](examples/paper-demo/01.jpg) | ![tech](examples/tech-demo/01.jpg) | ![365 bytes](examples/365-bytes/preview/contact-sheet.jpg) |
+
+## 为什么用代码排版
+
+公众号图文是「几张竖图 + 一段短正文」的形态。手工排版的问题不是做不出好看的图，是每天都要重新对齐字号、留白、换行和页码。
+
+PGK 把版式收进代码里：
+
+- 输入短、输出稳定：稿子改一句，重跑一条命令，图和正文一起更新。
+- 文字可校验：不经过图像模型，不会出现错字和乱码，数字、人名、引语都能被搜索和校对。
+- 两档工作流：常稿用内置主题自动排；重点篇写自定义 `scene.js`，逐页控制信息图。
+- 一套素材两种产物：`build` 顺手生成 `caption.txt`，图用于「图片消息」，正文可以贴进公众号正文。
+
+## 安装
+
+需要 Python 3.10+、Playwright、Chromium，以及中文字体。
+
+```bash
+git clone https://github.com/yiyang/procedural-graphic-kit.git
+cd procedural-graphic-kit
+
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[render]"
+python3 -m playwright install chromium
+```
+
+如果系统已经装了 Chromium（例如 `/usr/local/bin/chromium`），可以不跑 `playwright install`，用环境变量指过去：
+
+```bash
+export PGK_CHROMIUM=/usr/local/bin/chromium
+```
+
+字体建议安装 Noto CJK 与 DejaVu Sans Mono（Debian/Ubuntu 上包名是 `fonts-noto-cjk`、`fonts-dejavu-core`）。装好后自检：
+
+```bash
+pgk doctor
+```
+
+## 三分钟上手
+
+```bash
+# 纸面编辑风，五页
+pgk build examples/paper-demo/deck.md --out out/paper
+
+# 深色科技风，五页
+pgk build examples/tech-demo/deck.md --out out/tech --theme tech
+
+# 旗舰篇：直接渲染自定义 Canvas 场景，十页
+pgk render examples/365-bytes --out out/365 --bg "#06090F"
+```
+
+`build` 会在输出目录里留下：
+
+```
+out/paper/
+├── 01.jpg … 05.jpg       1080×1440 JPEG，顺序即发布顺序
+├── caption.txt           从稿子提取的纯文本正文
+└── _scene/scene.js       自动生成的 Canvas 场景，可用于排查版式
+```
+
+终端会打印张数和正文字数；超过 1000 字会提醒。某页字太多、自动缩排后仍放不下时，会明确报出页码并以返回码 2 退出，不会悄悄把字压到页脚下面。
+
+## 两条工作流
+
+### 1. Markdown 自动排版
+
+一份稿子用 `---` 分页，第一页自动作为封面。支持标题、小标、要点、引语、大数字和代码块：
+
+```markdown
+## PGK · 图文
+# 一千字，五张图
+公众号图文的轻做法
+
+---
+
+## 为什么
+# 长文没人读完，短图文正好
+- 一千字以内，三分钟能读完
+- 五张 3:4 的图，每张只说一件事
+
+> 图是骨架，文是肉。
+
+---
+
+## 数据
+# 一个数字单独成块
+! 1080×1440 | 3:4 竖版画布
+```
+
+内置两套主题：`paper`（纸面编辑风，适合专栏、札记、人物）和 `tech`（深色科技风，适合技术拆解、数据、产品分析）。完整语法见 [docs/syntax.md](docs/syntax.md)，主题细节见 [docs/themes.md](docs/themes.md)。
+
+### 2. 自定义 Canvas 场景
+
+当一篇内容值得逐页设计时，写一个 `scene.js`，用 Canvas 2D 直接画，PGK 只负责起浏览器、逐页导出 JPEG：
+
+```js
+PGK.scene({
+  from: 0,
+  to: 3,
+  draw(D, t) {
+    const i = Math.floor(t);
+    D.ctx.fillStyle = "#06090F";
+    D.ctx.fillRect(0, 0, D.width, D.height);
+    // ...第 i 页的画法
+  },
+});
+
+// 渲染：pgk render path/to/scene_dir --out out/my-deck --bg "#06090F"
+```
+
+[examples/365-bytes/scene.js](examples/365-bytes/scene.js) 是完整的十页范例：数据大屏、代码卡、时间线、二维对照板、结尾页都用代码画出来。场景契约与导出参数见 [docs/custom-scene.md](docs/custom-scene.md)。
+
+## 示例
+
+| 示例 | 路径 | 做法 | 产出 |
+| --- | --- | --- | --- |
+| 纸面样片 | [examples/paper-demo](examples/paper-demo) | `deck.md` + `paper` 主题 | 5 张图 + `caption.txt` |
+| 科技样片 | [examples/tech-demo](examples/tech-demo) | `deck.md` + `tech` 主题 | 5 张图 + `caption.txt` |
+| 365 字节 | [examples/365-bytes](examples/365-bytes) | 自定义 `scene.js` | 10 张图 + 完整正文 + 短版正文 |
+
+`examples/365-bytes` 是把一篇公开技术报道做成公众号图文的完整样本：10 页 1080×1440 深色科技风，配 877 字正文和 450 字短版正文。页面顺序、事实来源和重渲染命令见该目录的 [README.md](examples/365-bytes/README.md)。
+
+## 命令速查
+
+```text
+pgk build <deck.md> --out <dir> [--theme paper|tech] [--brand "PGK · 图文"]
+                    [--quality 92] [--logo logo.png --logo-width 150
+                    --logo-right 60 --logo-top 54] [--quiet]
+
+pgk render <scene_dir> --out <dir> [--pages N] [--width 1080 --height 1440]
+                       [--bg "#F4EEE2"] [--quality 92] [--wait-ms 200]
+                       [--logo logo.png ...] [--quiet]
+
+pgk doctor
+```
+
+- `--brand` 只作用于 `tech` 主题左上角的品牌名；`paper` 的栏目名来自稿子第一行的 `##`。
+- `--logo` 是可选项，默认不叠任何标识；给了路径就画在右上角。默认项目不带任何个人品牌或账号素材。
+- `pgk render --bg` 决定基础底色；自定义场景若自己画满整屏背景，底色只影响露出部分。
+
+## 项目结构
+
+```text
+pgk/
+  deck.py           Markdown 解析、纯文本正文、字数统计
+  layout.py          paper / tech 两套排版引擎，输出绘制指令
+  render.py         Playwright 无头渲染器与 ops → scene.js 导出
+  cli.py            build / render / doctor
+  runtime/pgk.js    浏览器端 Canvas 运行时（字体、绘图原语、LOGO）
+  templates/slide.html
+examples/           三套可直接复现的示例
+docs/               语法、主题、自定义场景说明
+tests/              解析与排版单元测试
+```
+
+## 设计边界
+
+PGK 是排版工具，不是通用设计工具。自动主题负责把结构排整齐，不负责替选题做视觉隐喻；需要一张图讲清一个复杂关系时，写自定义场景。自动排版宁可报溢出，也不把字缩到看不清；稿子太长就拆页。画面只用代码或获得授权的真实素材，不引入图像生成模型。
+
+## 文档
+
+- [docs/syntax.md](docs/syntax.md)：稿子语法、分页、正文提取、字数与溢出规则
+- [docs/themes.md](docs/themes.md)：`paper` / `tech` 的配色、字号与版式行为
+- [docs/custom-scene.md](docs/custom-scene.md)：自定义 `scene.js` 契约、绘图原语与导出参数
+- [CHANGELOG.md](CHANGELOG.md)
+
+## 许可
+
+MIT。`examples/365-bytes` 中的事实与引语来自公开报道和作者博客，见示例目录内的来源清单；示例仅用于演示排版与信息图写法。
