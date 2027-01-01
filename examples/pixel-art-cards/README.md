@@ -6,7 +6,7 @@
 
 ## 文件
 
-- `scene.js`：九页场景源码，自包含。顶部 `PIXEL_STYLE` 的 `brand`、`mark`、`date` 分别控制页眉栏目名、朱印字和右上角日期。
+- `scene.js`：九页构图与题款；公共笔法来自 `pgk/runtime/pixel.js` 的 `PGK.pixel` 运行时，由 `pgk render` 自动加载。顶部 `PIXEL_STYLE` 的 `brand`、`mark`、`date` 分别控制页眉栏目名、朱印字和右上角日期。
 - `preview/01.jpg` … `preview/09.jpg`：九页成图，顺序即发布顺序。
 - `preview/contact-sheet.jpg`：九页联系表。
 - 画法、色板、文字排版约束和复用步骤见 [docs/pixel-art.md](../../docs/pixel-art.md)。

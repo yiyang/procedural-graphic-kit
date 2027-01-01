@@ -4,6 +4,8 @@
 
 范例在 [examples/pixel-art-cards](../examples/pixel-art-cards)，九页分别换了九种山水小景，版式、页眉、竖排题款和朱印保持一致。
 
+公共笔法收在 [pgk/runtime/pixel.js](../pgk/runtime/pixel.js) 里，渲染模板会自动加载它，场景代码通过 `PGK.pixel.create()` 取到一套绑定好逻辑画布、色板和字体的像素工具。范例的 `scene.js` 只保留九页构图和题款，不再复制一份笔法实现。
+
 ## 1. 逻辑画布与放大
 
 - 逻辑画布：270×360（3:4）。
@@ -90,7 +92,71 @@ pgk doctor
 
 `pgk doctor` 的 `pixel font` 一行显示 `ok` 才表示系统能识别这款字体。没有安装时会回退到普通无衬线字体，画面仍能导出，但题款的像素字感会弱很多。Web 端或 CI 环境下，把字体文件装进系统字体目录即可；不需要改 `scene.js` 里的字体名。
 
-## 8. 复用方法
+## 8. PGK.pixel 运行时
+
+`pgk/runtime/pixel.js` 是浏览器端 Canvas 2D 的像素作画工具。`pgk render` 的模板会在 `scene.js` 之前加载它，场景里直接使用 `window.PGK.pixel`。
+
+### 创建工具箱
+
+```js
+const P = PGK.pixel.create({
+  width: 270,          // 逻辑画布宽，默认 270
+  height: 360,         // 逻辑画布高，默认 360
+  scale: 4,            // 最近邻放大倍数，默认 4
+  font: '"Fusion Pixel 12px Prop zh-Hans"',
+  palette: {           // 只写要覆盖的色号，其余沿用默认色板
+    PAPER: "#F4EBD8",
+  },
+  style: {             // 页眉栏目、朱印字、右上角日期
+    brand: "生活观察",
+    mark: "观",
+    date: "二〇二七·元旦",
+  },
+});
+```
+
+`create()` 不会改动默认值，每次返回独立实例；同一份输入在任意机器上画出的像素完全一致（所有随机点都来自坐标哈希，不用 `Math.random()`）。
+
+返回对象上挂着：
+
+- 常量：`LW`、`LH`、`SCALE`、`C`（合并后的色板）、`STYLE`、`FONT`、`BAYER`、`PINE`、`PAV`。
+- 基础笔法：`px`、`line`、`lineFn(pts)`、`sprite(rows, x0, y0, color)`、`hash(x, y)`。
+- 山水笔法：`paper`、`sun`、`moon`、`wash`、`outline`、`moss`、`cun`、`pine`、`pineLeaning`、`bird`、`waterfall`、`cloud`、`waistCloud`、`pavilion`、`boat`、`sail`、`ripple`、`rippleGroup`。
+- 题款：`vcol`、`hline`、`seal`、`header`、`textBlock`。
+- 输出：`lowCanvas()` 返回 270×360 逻辑画布 `{ canvas, ctx }`；`upscale(outCtx, low, scale)` 用最近邻放大；`render((ctx) => { ... }, outCtx, scale)` 把建低分辨率画布、作画、放大三步合成一次调用。
+
+### 最小自定义场景
+
+```js
+const P = PGK.pixel.create({
+  style: { brand: "生活观察", mark: "观", date: "二〇二七·元旦" },
+});
+
+PGK.scene({
+  from: 0,
+  to: 1,
+  draw(D) {
+    P.render((c) => {
+      P.paper(c);
+      const ridge = P.lineFn([[0, 250], [135, 210], [270, 240]]);
+      P.wash(c, ridge, P.C.FAR, 44);
+      P.outline(c, ridge, P.C.FAR_LINE);
+      P.sun(c, 196, 162, 23);
+      P.textBlock(c, ["山在，", "人在。"], 22, 40, 24, 26, 36);
+    }, D.ctx);
+  },
+});
+```
+
+`lineFn(pts)` 返回按 x 取折线 y 的函数；`wash` / `outline` / `moss` / `cun` 都接收这种脊线函数。`wash(c, ridge, color, fade)` 的 `fade` 是从脊线向下的抖动淡出高度，传 `0` 则一直铺到底。
+
+### 画幅与色板改动
+
+- 改逻辑画幅：`PGK.pixel.create({ width, height, scale })`，然后把各页里的坐标按新画幅调整；`header()` 的右侧日期和 `textBlock()` 的落印底边已经跟随 `LW` / `LH`，但所有构图点仍是写死的，需要自己检查。
+- 改色板：在 `palette` 里覆盖 `PAPER`、`INK`、`FAR`、`MID`、`NEAR`、`RED` 等键；`sun` 的晕色是 `SUN_HALO`。`boat`、`sail` 等笔法会读取合并后的 `C`，所以只改色板就能整套换色。
+- 改栏目、印字和日期：改 `style`，不要在各页里单独写 `hline` / `seal`；`header()` 和 `textBlock()` 的落印都读这一份。
+
+## 9. 复用方法
 
 1. 复制 `examples/pixel-art-cards`，删掉 `preview/`：
    ```bash
@@ -98,15 +164,15 @@ pgk doctor
    rm -rf work/pixel-next/preview
    ```
 2. 改 `scene.js` 顶部 `PIXEL_STYLE` 的 `brand`、`mark`、`date` 三个值；不要在各页里硬改栏目名和印字。
-3. 从 `lib.js` 提供的笔法里挑画面：山脊用点列函数加 `wash` / `outline`，细节用 `pine`、`bird`、`pavilion`、`boat`、`sail`、`waterfall`、`cloud`，题款用 `textBlock`。
-4. 保持 270×360 逻辑坐标和 ×4 最近邻放大；如果更改画幅，改 `LW`、`LH` 和 `PGK.scene` 里的放大目标，同时检查所有硬编码的 270/360 边界坐标。
+3. 从 `PGK.pixel` 提供的笔法里挑画面：山脊用点列函数加 `wash` / `outline`，细节用 `pine`、`bird`、`pavilion`、`boat`、`sail`、`waterfall`、`cloud`，题款用 `textBlock`。
+4. 保持 270×360 逻辑坐标和 ×4 最近邻放大；如果更改画幅，把新的 `width` / `height` / `scale` 传给 `PGK.pixel.create()`，同时检查各页里写死的构图坐标。
 5. 渲染并逐页检查：
    ```bash
    pgk render work/pixel-next --out out/pixel-next --quality 95
    ```
 6. 如果要发小红书或公众号，配一段短正文；如果发朋友圈九宫格，按 `01` 到 `09` 的顺序上传即可。
 
-## 9. 交付前质检
+## 10. 交付前质检
 
 1. 九页都是 1080×1440，放大后是否保持硬边像素，没有模糊插值。
 2. `pixel font` 是否 `ok`；题款、日期、印字是否是像素字形，而不是系统黑体。
@@ -116,6 +182,6 @@ pgk doctor
 6. `hash()` 生成的点景是否每页不同但风格一致；有没有意外的空白页或重复页。
 7. 公开示例中的栏目名、日期、题款和印章是否已替换为中性内容，没有夹带个人账号、真实姓名、私密文案或未经核验的数据。
 
-## 10. 与自动主题的分工
+## 11. 与自动主题的分工
 
 `paper` 和 `tech` 负责 Markdown 自动排版；`xiaohongshu-cards` 负责结构化信息卡；`pixel-art-cards` 负责逐页手绘感的像素水墨卡。三者都是 `pgk render <scene_dir>` 的 1080×1440 输出，可以按选题选用，不要在同一个系列里混用两套画风。

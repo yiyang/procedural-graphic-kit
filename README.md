@@ -29,7 +29,7 @@ PGK 把版式收进代码里：
 - 输入短、输出稳定：稿子改一句，重跑一条命令，图和正文一起更新。
 - 文字可校验：不经过图像模型，不会出现错字和乱码，数字、人名、引语都能被搜索和校对。
 - 两档工作流：常稿用内置主题自动排；重点篇写自定义 `scene.js`，逐页控制信息图。
-- 一套素材三种产物：`build` 出多页 3:4 卡片和 `caption.txt`；`article` 把 Markdown 长文排成一张公众号贴图长图，附两张封面；`render` 跑手工 Canvas 场景。
+- 一套素材三种产物：`build` 出多页 3:4 卡片和 `caption.txt`；`article` 把 Markdown 长文排成一张公众号贴图长图，附两张封面；`render` 跑手工 Canvas 场景，内置 `PGK.pixel` 像素画运行时（逻辑画布、像素笔法、有序抖动、最近邻放大）。
 
 ## 安装
 
@@ -141,7 +141,7 @@ PGK.scene({
 // 渲染：pgk render path/to/scene_dir --out out/my-deck --bg "#06090F"
 ```
 
-[examples/365-bytes/scene.js](examples/365-bytes/scene.js) 是完整的十页范例：数据大屏、代码卡、时间线、二维对照板、结尾页都用代码画出来；[examples/xiaohongshu-cards/scene.js](examples/xiaohongshu-cards/scene.js) 是九页小红书信息卡模板，封面目录、边界声明、时间线、流程、对照卡和深色收尾各用一套结构；[examples/pixel-art-cards/scene.js](examples/pixel-art-cards/scene.js) 是九页像素水墨卡模板，在 270×360 逻辑画布上逐像素画山水、题款和朱印，再最近邻放大四倍；[examples/liuxue-album/scene.js](examples/liuxue-album/scene.js) 是八页文人册页模板，通过 `PGK.scene({ assets })` 加载四张本地实拍，结合月洞窗、团扇、立轴和朱丝栏排版。场景契约、图片素材加载与导出参数见 [docs/custom-scene.md](docs/custom-scene.md)。
+[examples/365-bytes/scene.js](examples/365-bytes/scene.js) 是完整的十页范例：数据大屏、代码卡、时间线、二维对照板、结尾页都用代码画出来；[examples/xiaohongshu-cards/scene.js](examples/xiaohongshu-cards/scene.js) 是九页小红书信息卡模板，封面目录、边界声明、时间线、流程、对照卡和深色收尾各用一套结构；[examples/pixel-art-cards/scene.js](examples/pixel-art-cards/scene.js) 是九页像素水墨卡模板，用内置 `PGK.pixel` 运行时在 270×360 逻辑画布上逐像素画山水、题款和朱印，再最近邻放大四倍；[examples/liuxue-album/scene.js](examples/liuxue-album/scene.js) 是八页文人册页模板，通过 `PGK.scene({ assets })` 加载四张本地实拍，结合月洞窗、团扇、立轴和朱丝栏排版。场景契约、图片素材加载与导出参数见 [docs/custom-scene.md](docs/custom-scene.md)。
 
 如果交付物是一整篇文章而不是多页卡片，用 `pgk article`：标准 Markdown 的 H1 标题、小节、段落、插图、代码块、列表和引用会排成一张 1080 宽长图，并另出 1175×500 主封面和 900×383 分享封面。稿子写法与版式参数见 [docs/wechat-paste.md](docs/wechat-paste.md)。
 
@@ -153,7 +153,7 @@ PGK.scene({
 | 科技样片 | [examples/tech-demo](examples/tech-demo) | `deck.md` + `tech` 主题 | 5 张图 + `caption.txt` |
 | 365 字节 | [examples/365-bytes](examples/365-bytes) | 自定义 `scene.js` | 10 张图 + 完整正文 + 短版正文 |
 | 小红书信息卡 | [examples/xiaohongshu-cards](examples/xiaohongshu-cards) | 自定义 `scene.js`，九页模板 | 9 张图 + 长/短正文 + 发布文案 |
-| 像素水墨九页卡 | [examples/pixel-art-cards](examples/pixel-art-cards) | 自定义 `scene.js`，270×360 像素画放大 | 9 张图（可 `--pages 1` 出单卡） |
+| 像素水墨九页卡 | [examples/pixel-art-cards](examples/pixel-art-cards) | 自定义 `scene.js` + `PGK.pixel` 运行时，270×360 放大 | 9 张图（可 `--pages 1` 出单卡） |
 | 文人册页八开 | [examples/liuxue-album](examples/liuxue-album) | 自定义 `scene.js` + `assets/` 实拍素材 | 8 张图 + 发布文案 |
 | 公众号贴图 | [examples/wechat-paste](examples/wechat-paste) | `article.md` + `images/`，`pgk article` 排版 | 1080 长图 + 两张 2.35:1 封面 |
 
@@ -161,7 +161,7 @@ PGK.scene({
 
 `examples/xiaohongshu-cards` 是一套可复用的小红书结构化信息卡模板：9 页 1080×1440，顶部栏目、徽标、眉题和页脚都收在 `scene.js` 的四个常量里，默认使用中性占位「生活观察 / 观」。字号、色彩、九种结构原型、发布文案写法和质检清单见 [docs/xiaohongshu.md](docs/xiaohongshu.md)。
 
-`examples/pixel-art-cards` 是一套九页像素水墨卡模板：只用 Canvas 2D 在 270×360 逻辑画布上逐像素画山、日、松、舟、云、题款和印，再以最近邻放大到 1080×1440；适合朋友圈九宫格、小红书或公众号配图。用 `pgk render ... --pages 1` 可以只出第一页单卡。像素字体安装、色板、画法顺序和复用步骤见 [docs/pixel-art.md](docs/pixel-art.md)。
+`examples/pixel-art-cards` 是一套九页像素水墨卡模板：用 `PGK.pixel` 运行时在 270×360 逻辑画布上逐像素画山、日、松、舟、云、题款和印，再以最近邻放大到 1080×1440；适合朋友圈九宫格、小红书或公众号配图。公共笔法已从示例抽到 `pgk/runtime/pixel.js`，示例只保留九页构图，可以换色板、换画幅、换题款复用。用 `pgk render ... --pages 1` 只出第一页单卡。运行时 API、像素字体安装、色板、画法顺序和复用步骤见 [docs/pixel-art.md](docs/pixel-art.md)。
 
 `examples/liuxue-album` 是一套八页文人册页模板：四张冬日水畔实拍经 `PGK.scene({ assets })` 预加载，排成封面圆窗、序、横图、团扇、宽幅、立轴、朱丝栏集句和落款八页，主图旁嵌带白卡纸边和投影的局部小图。纸纹、色板、画中画规则、字体与复用步骤见 [docs/wenren-album.md](docs/wenren-album.md)。
 
@@ -198,6 +198,7 @@ pgk/
   article.py        Markdown 长文 → 公众号贴图长图 + 封面
   cli.py            build / render / article / doctor
   runtime/pgk.js    浏览器端 Canvas 运行时（字体、绘图原语、LOGO）
+  runtime/pixel.js  像素画运行时 PGK.pixel（逻辑画布、像素笔法、抖动、最近邻放大）
   templates/slide.html
 examples/           七套可直接复现的示例
 docs/               语法、主题、自定义场景说明
@@ -214,7 +215,7 @@ PGK 是排版工具，不是通用设计工具。自动主题负责把结构排�
 - [docs/themes.md](docs/themes.md)：`paper` / `tech` 的配色、字号与版式行为
 - [docs/custom-scene.md](docs/custom-scene.md)：自定义 `scene.js` 契约、绘图原语与导出参数
 - [docs/xiaohongshu.md](docs/xiaohongshu.md)：小红书九页结构化信息卡的设计沉淀与复用方法
-- [docs/pixel-art.md](docs/pixel-art.md)：像素水墨九页卡的画法、色板、字体与复用方法
+- [docs/pixel-art.md](docs/pixel-art.md)：像素水墨九页卡的画法、色板、字体、`PGK.pixel` 运行时 API 与复用方法
 - [docs/wenren-album.md](docs/wenren-album.md)：文人册页八开的版式、画中画、字体与复用方法
 - [docs/wechat-paste.md](docs/wechat-paste.md)：公众号贴图长图与封面的排版、字号、断行与复用方法
 - [CHANGELOG.md](CHANGELOG.md)

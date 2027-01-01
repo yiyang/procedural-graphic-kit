@@ -6,6 +6,8 @@
 - 新增 `docs/xiaohongshu.md`：字号、色彩、九种结构原型、文案原则、复用步骤与质检清单。
 - 新增 `examples/pixel-art-cards`：九页 1080×1440 像素水墨卡模板，270×360 逻辑画布最近邻 ×4，支持 `--pages 1` 单卡导出。
 - 新增 `docs/pixel-art.md`：像素画顺序、色板、抖动、竖排题款、像素字体与复用方法。
+- 新增 `pgk/runtime/pixel.js`（`PGK.pixel`）像素画运行时：`create()` 绑定逻辑画布、色板、字体与样式，提供 `px`、`line`、`hash`、`paper`、`sun`、`moon`、`wash`、`outline`、`moss`、`cun`、`pine`、`bird`、`pavilion`、`boat`、`sail`、`cloud`、`waterfall`、`vcol`、`seal`、`textBlock` 等笔法，以及 `lowCanvas()` / `upscale()` / `render()` 最近邻输出；`examples/pixel-art-cards/scene.js` 改为使用该运行时，删除重复的内置笔法代码（约 1700 行降到约 1000 行），九页输出逐像素不变。
+- 新增像素运行时测试 `tests/test_pixel.py` 与 Node Canvas 桩 `tests/pixel_runtime_test.js`，覆盖确定性哈希、抖动淡出、题款印章、最近邻放大与九页示例绘制。
 - `pgk doctor` 增加 Fusion Pixel 字体检测。
 - `PGK.scene({ assets })` 支持加载场景目录内的本地图片素材，渲染器等待素材就绪后再导出；`D.assets` / `D.imgs` 可取到已加载的图片。
 - 新增 `examples/liuxue-album`：八页 1080×1440 文人册页模板，四张实拍素材、八页成图、发布文案与中性落款。

@@ -81,6 +81,7 @@ PGK.scene({
 - `PGK.paint(ctx, "tech")`：画 `tech` 主题的深色背景层（左上蓝辉光、右下暖辉光、36px 点阵）。它不清屏，只叠加；调用前需要自己确定底色（通常传 `--bg "#06090F"`）。
 - `PGK.drawOps(ctx, ops)`：执行 Python 排版引擎输出的绘制指令数组，方便手写场景里混用自动排版块。
 - `PGK.setLogo(uri, width, right, top, alpha)`：渲染器在 `--logo` 时调用，不用自己调。
+- `PGK.pixel`：像素画运行时，`PGK.pixel.create({width, height, scale, palette, style, font})` 返回绑定逻辑画布、像素笔法与最近邻放大的工具集；用于逐像素作画，详见 [docs/pixel-art.md](pixel-art.md)。
 - `PGK.state`：`{canvas, ctx, width, height, bg, ...}`。
 
 字体已经由模板加载好，也在导出前等过 `document.fonts.ready`。运行时里内置了三组字体栈：
