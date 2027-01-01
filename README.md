@@ -1,6 +1,6 @@
 # Procedural Graphic Kit（PGK）
 
-把一份千字以内的稿子，排成几张 3:4 的图，再加一段正文，就是一条公众号图文；同样的 1080×1440 画布，也能做小红书结构化信息卡、像素水墨九宫格和单卡。
+把一份千字以内的稿子，排成几张 3:4 的图，再加一段正文，就是一条公众号图文；同样的 1080×1440 画布，也能做小红书结构化信息卡、像素水墨九宫格、文人册页和单卡。
 
 PGK 把这件事做成命令：**Markdown 稿子进，`01.jpg`… 和 `caption.txt` 出**。画布固定 1080×1440，所有版式由 Canvas 2D 代码绘制，不调用图像生成模型。它是 [procedural-video-kit](https://github.com/yiyang/procedural-video-kit)（pvk）的图文兄弟项目，但独立安装、独立使用，不依赖 pvk。
 
@@ -11,6 +11,10 @@ PGK 把这件事做成命令：**Markdown 稿子进，`01.jpg`… 和 `caption.t
 | 小红书结构化信息卡 | 像素水墨九页卡 |
 | --- | --- |
 | ![xiaohongshu cards](examples/xiaohongshu-cards/preview/contact-sheet.jpg) | ![pixel art cards](examples/pixel-art-cards/preview/contact-sheet.jpg) |
+
+| 文人册页八开（实拍素材） | 自定义 scene（365 字节） |
+| --- | --- |
+| ![liuxue album](examples/liuxue-album/preview/contact-sheet.jpg) | ![365 bytes](examples/365-bytes/preview/contact-sheet.jpg) |
 
 ## 为什么用代码排版
 
@@ -66,6 +70,9 @@ pgk render examples/xiaohongshu-cards --out out/xhs --quality 94
 
 # 像素水墨九宫格，九页；加 --pages 1 只出单卡
 pgk render examples/pixel-art-cards --out out/pixel --quality 95
+
+# 文人册页八开，加载四张实拍素材
+pgk render examples/liuxue-album --out out/liuxue --quality 95
 ```
 
 `build` 会在输出目录里留下：
@@ -127,7 +134,7 @@ PGK.scene({
 // 渲染：pgk render path/to/scene_dir --out out/my-deck --bg "#06090F"
 ```
 
-[examples/365-bytes/scene.js](examples/365-bytes/scene.js) 是完整的十页范例：数据大屏、代码卡、时间线、二维对照板、结尾页都用代码画出来；[examples/xiaohongshu-cards/scene.js](examples/xiaohongshu-cards/scene.js) 是九页小红书信息卡模板，封面目录、边界声明、时间线、流程、对照卡和深色收尾各用一套结构；[examples/pixel-art-cards/scene.js](examples/pixel-art-cards/scene.js) 是九页像素水墨卡模板，在 270×360 逻辑画布上逐像素画山水、题款和朱印，再最近邻放大四倍。场景契约与导出参数见 [docs/custom-scene.md](docs/custom-scene.md)。
+[examples/365-bytes/scene.js](examples/365-bytes/scene.js) 是完整的十页范例：数据大屏、代码卡、时间线、二维对照板、结尾页都用代码画出来；[examples/xiaohongshu-cards/scene.js](examples/xiaohongshu-cards/scene.js) 是九页小红书信息卡模板，封面目录、边界声明、时间线、流程、对照卡和深色收尾各用一套结构；[examples/pixel-art-cards/scene.js](examples/pixel-art-cards/scene.js) 是九页像素水墨卡模板，在 270×360 逻辑画布上逐像素画山水、题款和朱印，再最近邻放大四倍；[examples/liuxue-album/scene.js](examples/liuxue-album/scene.js) 是八页文人册页模板，通过 `PGK.scene({ assets })` 加载四张本地实拍，结合月洞窗、团扇、立轴和朱丝栏排版。场景契约、图片素材加载与导出参数见 [docs/custom-scene.md](docs/custom-scene.md)。
 
 ## 示例
 
@@ -138,12 +145,15 @@ PGK.scene({
 | 365 字节 | [examples/365-bytes](examples/365-bytes) | 自定义 `scene.js` | 10 张图 + 完整正文 + 短版正文 |
 | 小红书信息卡 | [examples/xiaohongshu-cards](examples/xiaohongshu-cards) | 自定义 `scene.js`，九页模板 | 9 张图 + 长/短正文 + 发布文案 |
 | 像素水墨九页卡 | [examples/pixel-art-cards](examples/pixel-art-cards) | 自定义 `scene.js`，270×360 像素画放大 | 9 张图（可 `--pages 1` 出单卡） |
+| 文人册页八开 | [examples/liuxue-album](examples/liuxue-album) | 自定义 `scene.js` + `assets/` 实拍素材 | 8 张图 + 发布文案 |
 
 `examples/365-bytes` 是把一篇公开技术报道做成公众号图文的完整样本：10 页 1080×1440 深色科技风，配 877 字正文和 450 字短版正文。页面顺序、事实来源和重渲染命令见该目录的 [README.md](examples/365-bytes/README.md)。
 
 `examples/xiaohongshu-cards` 是一套可复用的小红书结构化信息卡模板：9 页 1080×1440，顶部栏目、徽标、眉题和页脚都收在 `scene.js` 的四个常量里，默认使用中性占位「生活观察 / 观」。字号、色彩、九种结构原型、发布文案写法和质检清单见 [docs/xiaohongshu.md](docs/xiaohongshu.md)。
 
 `examples/pixel-art-cards` 是一套九页像素水墨卡模板：只用 Canvas 2D 在 270×360 逻辑画布上逐像素画山、日、松、舟、云、题款和印，再以最近邻放大到 1080×1440；适合朋友圈九宫格、小红书或公众号配图。用 `pgk render ... --pages 1` 可以只出第一页单卡。像素字体安装、色板、画法顺序和复用步骤见 [docs/pixel-art.md](docs/pixel-art.md)。
+
+`examples/liuxue-album` 是一套八页文人册页模板：四张冬日水畔实拍经 `PGK.scene({ assets })` 预加载，排成封面圆窗、序、横图、团扇、宽幅、立轴、朱丝栏集句和落款八页，主图旁嵌带白卡纸边和投影的局部小图。纸纹、色板、画中画规则、字体与复用步骤见 [docs/wenren-album.md](docs/wenren-album.md)。
 
 ## 命令速查
 
@@ -173,7 +183,7 @@ pgk/
   cli.py            build / render / doctor
   runtime/pgk.js    浏览器端 Canvas 运行时（字体、绘图原语、LOGO）
   templates/slide.html
-examples/           五套可直接复现的示例
+examples/           六套可直接复现的示例
 docs/               语法、主题、自定义场景说明
 tests/              解析与排版单元测试
 ```
@@ -189,8 +199,9 @@ PGK 是排版工具，不是通用设计工具。自动主题负责把结构排�
 - [docs/custom-scene.md](docs/custom-scene.md)：自定义 `scene.js` 契约、绘图原语与导出参数
 - [docs/xiaohongshu.md](docs/xiaohongshu.md)：小红书九页结构化信息卡的设计沉淀与复用方法
 - [docs/pixel-art.md](docs/pixel-art.md)：像素水墨九页卡的画法、色板、字体与复用方法
+- [docs/wenren-album.md](docs/wenren-album.md)：文人册页八开的版式、画中画、字体与复用方法
 - [CHANGELOG.md](CHANGELOG.md)
 
 ## 许可
 
-MIT。`examples/365-bytes` 中的事实与引语来自公开报道和作者博客，见示例目录内的来源清单；示例仅用于演示排版与信息图写法。
+MIT。`examples/365-bytes` 中的事实与引语来自公开报道和作者博客，见示例目录内的来源清单；`examples/liuxue-album/assets` 的四张实拍照片来自作者自摄，随示例用于演示与学习，复用时替换为自己的素材即可。示例仅用于演示排版与信息图写法。

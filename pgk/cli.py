@@ -113,6 +113,7 @@ def cmd_doctor(_a: argparse.Namespace) -> int:
 
     fonts = []
     pixel_font = False
+    kai_font = False
     if shutil.which("fc-list"):
         import subprocess
         try:
@@ -121,6 +122,7 @@ def cmd_doctor(_a: argparse.Namespace) -> int:
                 if name in out:
                     fonts.append(name)
             pixel_font = "Fusion Pixel 12px Prop zh" in out
+            kai_font = "AR PL UKai CN" in out
         except Exception:
             pass
     if fonts:
@@ -131,6 +133,10 @@ def cmd_doctor(_a: argparse.Namespace) -> int:
         print("pixel font  ok  Fusion Pixel 12px Prop zh-Hans")
     else:
         print("pixel font  WARN  未找到 Fusion Pixel 12px Prop zh-Hans（像素画示例需要，见 docs/pixel-art.md）")
+    if kai_font:
+        print("kai font    ok  AR PL UKai CN")
+    else:
+        print("kai font    WARN  未找到 AR PL UKai CN（文人册页示例需要，见 docs/wenren-album.md）")
     return 0 if ok else 1
 
 

@@ -47,8 +47,30 @@ PGK.scene({
 | `draw(D, t)` | 每页调用一次。`t` 是 0 起始的页索引；导出时传 `i + 1e-4`，所以 `Math.floor(t)` 就是页号 |
 | `bg` | 可选，场景级底色（改 `PGK.state.bg`，之后各帧清屏使用） |
 | `logo` | 可选，`{uri, width, right, top}`；一般直接用命令行 `--logo` 更省事 |
+| `assets` | 可选，`{ key: "相对场景目录的图片路径" }`；渲染前全部加载完，`draw` 里通过 `D.assets.key` 取到已就绪的 `Image` |
 
-`D` 里有三个字段：`ctx`（Canvas 2D 上下文）、`width`、`height`。页面尺寸默认 1080×1440，可用 `pgk render --width/--height` 改，但公众号图文建议保持 3:4。
+`D` 里有五个字段：`ctx`（Canvas 2D 上下文）、`width`、`height`、`assets`、`imgs`（与 `assets` 指向同一份图片表）。页面尺寸默认 1080×1440，可用 `pgk render --width/--height` 改，但公众号图文建议保持 3:4。
+
+## 图片素材
+
+需要把照片或纹理放进画面时，在场景目录下建 `assets/`，用 `assets` 声明相对路径：
+
+```js
+PGK.scene({
+  from: 0,
+  to: 2,
+  assets: {
+    cover: "assets/cover.jpg",
+    detail: "assets/detail.jpg",
+  },
+  draw(D, t) {
+    const img = D.assets.cover;       // 此时已完成 onload，可以直接 drawImage
+    D.ctx.drawImage(img, 0, 0, D.width, D.height);
+  },
+});
+```
+
+渲染器在 `PGK.scene` 注册后等待 `PGK.ready()`（所有 `assets` 解码完成），再开始逐页导出；某个文件缺失或损坏会直接报错并退出，不会导出缺图页。路径相对场景目录书写，不需要 `data:` 内联。`examples/liuxue-album` 用四张实拍素材跑通了这套流程。
 
 ## 运行时能力
 
@@ -100,10 +122,10 @@ mono  → "DejaVu Sans Mono", "JetBrains Mono", "SFMono-Regular", Menlo, Consola
 
 ## 资源与依赖
 
-- 场景目录里的文件会被复制到临时站点；`scene.js` 是入口。其他文件可以放在同级目录。
-- 渲染器只等待脚本执行、字体就绪和 `PGK.scene` 注册，不等待动态创建的 `Image` 加载完成。需要把图片放进画面时，推荐转成 data URI 在 `scene.js` 里内联，或者用命令行 `--logo` 叠加右上角标识。
-- 页面脚本运行在本地 HTTP 服务（`127.0.0.1`）下，不是 `file://`，所以相对路径资源可以被请求；但为了导出稳定，首屏依赖的素材仍建议内联。
-- 不要把「手工场景」做成生成式图片的载体。PGK 的定位是代码绘制、可复现、可校对。
+- 场景目录里的文件会被复制到临时站点；`scene.js` 是入口。其他文件可以放在同级目录，照片建议放进 `assets/` 并在 `PGK.scene({ assets })` 里声明。
+- 渲染器等待脚本执行、场景注册、`PGK.ready()`（`assets` 里声明的全部图片加载完成）以及字体就绪；没有声明的动态 `Image` 不会自动等待。
+- 页面脚本运行在本地 HTTP 服务（`127.0.0.1`）下，不是 `file://`，所以 `assets/` 里的相对路径可以直接加载。
+- 不要把「手工场景」做成生成式图片的载体。PGK 的定位是代码绘制、可复现、可校对；实拍素材请确认授权与隐私，示例中的人物或地点信息要做去标识处理。
 
 ## 导出参数
 

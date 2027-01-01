@@ -7,6 +7,10 @@
 - 新增 `examples/pixel-art-cards`：九页 1080×1440 像素水墨卡模板，270×360 逻辑画布最近邻 ×4，支持 `--pages 1` 单卡导出。
 - 新增 `docs/pixel-art.md`：像素画顺序、色板、抖动、竖排题款、像素字体与复用方法。
 - `pgk doctor` 增加 Fusion Pixel 字体检测。
+- `PGK.scene({ assets })` 支持加载场景目录内的本地图片素材，渲染器等待素材就绪后再导出；`D.assets` / `D.imgs` 可取到已加载的图片。
+- 新增 `examples/liuxue-album`：八页 1080×1440 文人册页模板，四张实拍素材、八页成图、发布文案与中性落款。
+- 新增 `docs/wenren-album.md`：纸纹、月洞窗/团扇/立轴/朱丝栏页式、画中画规则、字体与复用步骤。
+- `pgk doctor` 增加 `AR PL UKai CN` 楷体检测。
 
 ## 0.1.0 — 2026-12-30
 

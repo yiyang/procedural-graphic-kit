@@ -19,6 +19,7 @@
   window.renderFrame = function (t) { return PGK.frame(t); };
   window.captureFrame = function (q) { return PGK.state.canvas.toDataURL("image/jpeg", q || 0.92); };
   window.__pgkPageCount = function () { return PGK.pageCount(); };
+  window.__pgkReady = function () { return PGK.ready(); };
 </script>
 </body>
 </html>

@@ -21,6 +21,8 @@
     height: 1440,
     bg: "#F4EEE2",
     scene: null,
+    assets: {},
+    assetsReady: null,
     logo: null,
     logoW: 150,
     logoRight: 60,
@@ -55,8 +57,25 @@
     ctx.restore();
   }
 
+  function loadAssets(assets) {
+    state.assets = {};
+    const entries = Object.entries(assets || {});
+    if (!entries.length) {
+      state.assetsReady = Promise.resolve(state.assets);
+      return;
+    }
+    const jobs = entries.map(([key, src]) => new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => { state.assets[key] = img; resolve(); };
+      img.onerror = () => reject(new Error("PGK asset failed to load: " + key + " (" + src + ")"));
+      img.src = src;
+    }));
+    state.assetsReady = Promise.all(jobs).then(() => state.assets);
+  }
+
   function scene(def) {
     state.scene = def || {};
+    loadAssets(state.scene.assets);
     if (def && def.bg) state.bg = def.bg;
     if (def && def.logo) {
       // Optional scene-level logo: { uri, width, right, top }
@@ -211,11 +230,21 @@
   function frame(t) {
     if (state.scene) {
       clear();
-      const D = { ctx: state.ctx, width: state.width, height: state.height };
+      const D = {
+        ctx: state.ctx,
+        width: state.width,
+        height: state.height,
+        assets: state.assets,
+        imgs: state.assets,
+      };
       if (typeof state.scene.draw === "function") state.scene.draw(D, t);
       drawLogo(state.ctx);
     }
     return true;
+  }
+
+  function ready() {
+    return state.assetsReady || Promise.resolve(state.assets);
   }
 
   window.PGK = {
@@ -226,6 +255,7 @@
     drawOps,
     setLogo,
     pageCount,
+    ready,
     state,
   };
   window.renderFrame = frame;

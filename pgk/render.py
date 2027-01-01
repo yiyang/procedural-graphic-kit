@@ -153,6 +153,8 @@ def render_scene(
                 page.wait_for_function(
                     "() => window.PGK && PGK.state.scene && typeof window.renderFrame === 'function'"
                 )
+                if page.evaluate("() => typeof window.__pgkReady === 'function'"):
+                    page.evaluate("() => window.__pgkReady()")
                 scene_pages = int(page.evaluate("() => window.__pgkPageCount()"))
                 if pages is None:
                     pages = scene_pages
