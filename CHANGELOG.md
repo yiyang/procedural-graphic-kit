@@ -4,6 +4,9 @@
 
 - 新增 `examples/xiaohongshu-cards`：九页 1080×1440 小红书结构化信息卡模板，含中性化的自定义场景、九页成图、长短正文与发布文案。
 - 新增 `docs/xiaohongshu.md`：字号、色彩、九种结构原型、文案原则、复用步骤与质检清单。
+- 新增 `examples/pixel-art-cards`：九页 1080×1440 像素水墨卡模板，270×360 逻辑画布最近邻 ×4，支持 `--pages 1` 单卡导出。
+- 新增 `docs/pixel-art.md`：像素画顺序、色板、抖动、竖排题款、像素字体与复用方法。
+- `pgk doctor` 增加 Fusion Pixel 字体检测。
 
 ## 0.1.0 — 2026-12-30
 

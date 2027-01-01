@@ -112,6 +112,7 @@ def cmd_doctor(_a: argparse.Namespace) -> int:
         print("chromium    MISSING  → 安装 Chromium 或设 PGK_CHROMIUM")
 
     fonts = []
+    pixel_font = False
     if shutil.which("fc-list"):
         import subprocess
         try:
@@ -119,12 +120,17 @@ def cmd_doctor(_a: argparse.Namespace) -> int:
             for name in ("Noto Serif CJK SC", "Noto Sans CJK SC", "DejaVu Sans Mono"):
                 if name in out:
                     fonts.append(name)
+            pixel_font = "Fusion Pixel 12px Prop zh" in out
         except Exception:
             pass
     if fonts:
         print("fonts       ok  " + " / ".join(fonts))
     else:
         print("fonts       WARN  未找到 Noto CJK / DejaVu Sans Mono，将依赖系统字体回退")
+    if pixel_font:
+        print("pixel font  ok  Fusion Pixel 12px Prop zh-Hans")
+    else:
+        print("pixel font  WARN  未找到 Fusion Pixel 12px Prop zh-Hans（像素画示例需要，见 docs/pixel-art.md）")
     return 0 if ok else 1
 
 
