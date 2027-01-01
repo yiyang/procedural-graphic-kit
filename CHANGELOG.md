@@ -11,6 +11,10 @@
 - 新增 `examples/liuxue-album`：八页 1080×1440 文人册页模板，四张实拍素材、八页成图、发布文案与中性落款。
 - 新增 `docs/wenren-album.md`：纸纹、月洞窗/团扇/立轴/朱丝栏页式、画中画规则、字体与复用步骤。
 - `pgk doctor` 增加 `AR PL UKai CN` 楷体检测。
+- 新增 `pgk article`：把 Markdown 长文排成 1080 宽公众号贴图长图，并生成 1175×500、900×383 两张 2.35:1 封面；支持 front matter、图片宽度、代码块、列表、引用与行首标点避让。
+- 新增 `examples/wechat-paste`：公众号贴图示例文章、配图、长图与封面成图。
+- 新增 `docs/wechat-paste.md`：字号、断行、封面、复用步骤与质检清单。
+- Pillow 作为基础依赖；`pgk doctor` 增加 Pillow 检测。
 
 ## 0.1.0 — 2026-12-30
 

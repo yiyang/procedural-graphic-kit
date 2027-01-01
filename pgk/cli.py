@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 from . import __version__
+from . import article as article_mod
 from . import deck as deck_mod
 from . import layout as layout_mod
 from . import render as render_mod
@@ -93,6 +94,23 @@ def cmd_render(a: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_article(a: argparse.Namespace) -> int:
+    article_path = Path(a.article)
+    if not article_path.exists():
+        raise SystemExit(f"找不到文章：{article_path}")
+    try:
+        info = article_mod.render_article(
+            article_path, a.out, body_size=a.body_size, quality=a.quality,
+        )
+    except FileNotFoundError as exc:
+        raise SystemExit(str(exc)) from exc
+    w, h = info["size"]
+    print(f"pgk: 文章长图 {w}×{h} → {info['path']}")
+    for cover in info["covers"]:
+        print(f"pgk: 封面 → {cover}")
+    return 0
+
+
 def cmd_doctor(_a: argparse.Namespace) -> int:
     ok = True
     print(f"pgk {__version__} · Python {sys.version.split()[0]}")
@@ -103,6 +121,13 @@ def cmd_doctor(_a: argparse.Namespace) -> int:
     except Exception:
         ok = False
         print("playwright  MISSING  → pip install -e '.[render]' && playwright install chromium")
+
+    try:
+        from PIL import Image  # noqa: F401
+        print("pillow      ok")
+    except Exception:
+        ok = False
+        print("pillow      MISSING  → pip install pillow")
 
     chrome = render_mod.find_chromium()
     if chrome:
@@ -172,7 +197,15 @@ def build_parser() -> argparse.ArgumentParser:
     _add_logo_args(r)
     r.set_defaults(fn=cmd_render)
 
-    d = sub.add_parser("doctor", help="检查 playwright / chromium / 字体")
+    ar = sub.add_parser("article", help="Markdown 长文 → 公众号贴图长图 + 两张封面")
+    ar.add_argument("article", help="Markdown 文章路径（H1 作标题，## 作文内小标题）")
+    ar.add_argument("--out", default="out/article", help="输出目录（默认 out/article）")
+    ar.add_argument("--body-size", type=int, default=48,
+                    help="正文字号（1080 宽画布，默认 48，约等于手机上的公众号默认字号）")
+    ar.add_argument("--quality", type=int, default=90, help="JPEG 质量（默认 90）")
+    ar.set_defaults(fn=cmd_article)
+
+    d = sub.add_parser("doctor", help="检查 playwright / chromium / 字体 / Pillow")
     d.set_defaults(fn=cmd_doctor)
     return p
 

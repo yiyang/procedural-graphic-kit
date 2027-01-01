@@ -5,18 +5,18 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "procedural-graphic-kit"
 version = "0.1.0"
-description = "Markdown to 3:4 slides for WeChat Official Account posts, drawn entirely by code."
+description = "Markdown to 3:4 slides and long images for WeChat Official Account posts, drawn entirely by code."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "Procedural Graphic Kit contributors" }]
-keywords = ["wechat", "公众号", "图文", "canvas", "typography", "slides"]
+keywords = ["wechat", "公众号", "贴图", "长图", "图文", "canvas", "typography", "slides"]
 
-dependencies = []
+dependencies = ["pillow>=9"]
 
 [project.optional-dependencies]
 render = ["playwright>=1.40"]
-dev = ["playwright>=1.40", "pytest>=7", "pillow>=9"]
+dev = ["playwright>=1.40", "pytest>=7"]
 
 [project.scripts]
 pgk = "pgk.cli:main"

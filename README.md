@@ -1,6 +1,6 @@
 # Procedural Graphic Kit（PGK）
 
-把一份千字以内的稿子，排成几张 3:4 的图，再加一段正文，就是一条公众号图文；同样的 1080×1440 画布，也能做小红书结构化信息卡、像素水墨九宫格、文人册页和单卡。
+把一份千字以内的稿子，排成几张 3:4 的图，再加一段正文，就是一条公众号图文；同样的画布能做小红书信息卡、像素水墨九宫格、文人册页，也能把一篇完整 Markdown 文章排成 1080 宽长图和两张封面，直接当公众号贴图。
 
 PGK 把这件事做成命令：**Markdown 稿子进，`01.jpg`… 和 `caption.txt` 出**。画布固定 1080×1440，所有版式由 Canvas 2D 代码绘制，不调用图像生成模型。它是 [procedural-video-kit](https://github.com/yiyang/procedural-video-kit)（pvk）的图文兄弟项目，但独立安装、独立使用，不依赖 pvk。
 
@@ -16,6 +16,10 @@ PGK 把这件事做成命令：**Markdown 稿子进，`01.jpg`… 和 `caption.t
 | --- | --- |
 | ![liuxue album](examples/liuxue-album/preview/contact-sheet.jpg) | ![365 bytes](examples/365-bytes/preview/contact-sheet.jpg) |
 
+| 公众号贴图 · 主封面 | 公众号贴图 · 正文长图（节选） |
+| --- | --- |
+| ![wechat paste cover](examples/wechat-paste/preview/cover_1175x500.jpg) | ![wechat paste article](examples/wechat-paste/preview/article_top.jpg) |
+
 ## 为什么用代码排版
 
 公众号图文是「几张竖图 + 一段短正文」的形态。手工排版的问题不是做不出好看的图，是每天都要重新对齐字号、留白、换行和页码。
@@ -25,7 +29,7 @@ PGK 把版式收进代码里：
 - 输入短、输出稳定：稿子改一句，重跑一条命令，图和正文一起更新。
 - 文字可校验：不经过图像模型，不会出现错字和乱码，数字、人名、引语都能被搜索和校对。
 - 两档工作流：常稿用内置主题自动排；重点篇写自定义 `scene.js`，逐页控制信息图。
-- 一套素材两种产物：`build` 顺手生成 `caption.txt`，图用于「图片消息」，正文可以贴进公众号正文。
+- 一套素材三种产物：`build` 出多页 3:4 卡片和 `caption.txt`；`article` 把 Markdown 长文排成一张公众号贴图长图，附两张封面；`render` 跑手工 Canvas 场景。
 
 ## 安装
 
@@ -73,6 +77,9 @@ pgk render examples/pixel-art-cards --out out/pixel --quality 95
 
 # 文人册页八开，加载四张实拍素材
 pgk render examples/liuxue-album --out out/liuxue --quality 95
+
+# 公众号贴图：Markdown 长文 → 一张 1080 宽长图 + 两张 2.35:1 封面
+pgk article examples/wechat-paste/article.md --out out/wechat-paste
 ```
 
 `build` 会在输出目录里留下：
@@ -136,6 +143,8 @@ PGK.scene({
 
 [examples/365-bytes/scene.js](examples/365-bytes/scene.js) 是完整的十页范例：数据大屏、代码卡、时间线、二维对照板、结尾页都用代码画出来；[examples/xiaohongshu-cards/scene.js](examples/xiaohongshu-cards/scene.js) 是九页小红书信息卡模板，封面目录、边界声明、时间线、流程、对照卡和深色收尾各用一套结构；[examples/pixel-art-cards/scene.js](examples/pixel-art-cards/scene.js) 是九页像素水墨卡模板，在 270×360 逻辑画布上逐像素画山水、题款和朱印，再最近邻放大四倍；[examples/liuxue-album/scene.js](examples/liuxue-album/scene.js) 是八页文人册页模板，通过 `PGK.scene({ assets })` 加载四张本地实拍，结合月洞窗、团扇、立轴和朱丝栏排版。场景契约、图片素材加载与导出参数见 [docs/custom-scene.md](docs/custom-scene.md)。
 
+如果交付物是一整篇文章而不是多页卡片，用 `pgk article`：标准 Markdown 的 H1 标题、小节、段落、插图、代码块、列表和引用会排成一张 1080 宽长图，并另出 1175×500 主封面和 900×383 分享封面。稿子写法与版式参数见 [docs/wechat-paste.md](docs/wechat-paste.md)。
+
 ## 示例
 
 | 示例 | 路径 | 做法 | 产出 |
@@ -146,6 +155,7 @@ PGK.scene({
 | 小红书信息卡 | [examples/xiaohongshu-cards](examples/xiaohongshu-cards) | 自定义 `scene.js`，九页模板 | 9 张图 + 长/短正文 + 发布文案 |
 | 像素水墨九页卡 | [examples/pixel-art-cards](examples/pixel-art-cards) | 自定义 `scene.js`，270×360 像素画放大 | 9 张图（可 `--pages 1` 出单卡） |
 | 文人册页八开 | [examples/liuxue-album](examples/liuxue-album) | 自定义 `scene.js` + `assets/` 实拍素材 | 8 张图 + 发布文案 |
+| 公众号贴图 | [examples/wechat-paste](examples/wechat-paste) | `article.md` + `images/`，`pgk article` 排版 | 1080 长图 + 两张 2.35:1 封面 |
 
 `examples/365-bytes` 是把一篇公开技术报道做成公众号图文的完整样本：10 页 1080×1440 深色科技风，配 877 字正文和 450 字短版正文。页面顺序、事实来源和重渲染命令见该目录的 [README.md](examples/365-bytes/README.md)。
 
@@ -154,6 +164,8 @@ PGK.scene({
 `examples/pixel-art-cards` 是一套九页像素水墨卡模板：只用 Canvas 2D 在 270×360 逻辑画布上逐像素画山、日、松、舟、云、题款和印，再以最近邻放大到 1080×1440；适合朋友圈九宫格、小红书或公众号配图。用 `pgk render ... --pages 1` 可以只出第一页单卡。像素字体安装、色板、画法顺序和复用步骤见 [docs/pixel-art.md](docs/pixel-art.md)。
 
 `examples/liuxue-album` 是一套八页文人册页模板：四张冬日水畔实拍经 `PGK.scene({ assets })` 预加载，排成封面圆窗、序、横图、团扇、宽幅、立轴、朱丝栏集句和落款八页，主图旁嵌带白卡纸边和投影的局部小图。纸纹、色板、画中画规则、字体与复用步骤见 [docs/wenren-album.md](docs/wenren-album.md)。
+
+`examples/wechat-paste` 是公众号贴图示例：`article.md` 一篇连续长文，经 `pgk article` 排成 1080 宽长图，正文默认 48 号字、行首不留孤立标点，另配两张 2.35:1 封面。输出文件、front matter、图片宽度语法和质检清单见 [docs/wechat-paste.md](docs/wechat-paste.md)。
 
 ## 命令速查
 
@@ -166,12 +178,15 @@ pgk render <scene_dir> --out <dir> [--pages N] [--width 1080 --height 1440]
                        [--bg "#F4EEE2"] [--quality 92] [--wait-ms 200]
                        [--logo logo.png ...] [--quiet]
 
+pgk article <article.md> --out <dir> [--body-size 48] [--quality 90]
+
 pgk doctor
 ```
 
 - `--brand` 只作用于 `tech` 主题左上角的品牌名；`paper` 的栏目名来自稿子第一行的 `##`。
 - `--logo` 是可选项，默认不叠任何标识；给了路径就画在右上角。默认项目不带任何个人品牌或账号素材。
 - `pgk render --bg` 决定基础底色；自定义场景若自己画满整屏背景，底色只影响露出部分。
+- `pgk article` 的正文默认 48 号字（手机全宽约等于公众号默认字号），`--body-size` 可整体放大缩小；图片用 `{width=720}` 控制宽度。
 
 ## 项目结构
 
@@ -180,10 +195,11 @@ pgk/
   deck.py           Markdown 解析、纯文本正文、字数统计
   layout.py          paper / tech 两套排版引擎，输出绘制指令
   render.py         Playwright 无头渲染器与 ops → scene.js 导出
-  cli.py            build / render / doctor
+  article.py        Markdown 长文 → 公众号贴图长图 + 封面
+  cli.py            build / render / article / doctor
   runtime/pgk.js    浏览器端 Canvas 运行时（字体、绘图原语、LOGO）
   templates/slide.html
-examples/           六套可直接复现的示例
+examples/           七套可直接复现的示例
 docs/               语法、主题、自定义场景说明
 tests/              解析与排版单元测试
 ```
@@ -200,6 +216,7 @@ PGK 是排版工具，不是通用设计工具。自动主题负责把结构排�
 - [docs/xiaohongshu.md](docs/xiaohongshu.md)：小红书九页结构化信息卡的设计沉淀与复用方法
 - [docs/pixel-art.md](docs/pixel-art.md)：像素水墨九页卡的画法、色板、字体与复用方法
 - [docs/wenren-album.md](docs/wenren-album.md)：文人册页八开的版式、画中画、字体与复用方法
+- [docs/wechat-paste.md](docs/wechat-paste.md)：公众号贴图长图与封面的排版、字号、断行与复用方法
 - [CHANGELOG.md](CHANGELOG.md)
 
 ## 许可
